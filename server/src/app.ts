@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import cors from "cors";
-import express, { type Express } from "express";
+import express, { type Express, type RequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import type { Embedder } from "./embed/embedder.js";
@@ -39,7 +39,7 @@ export function createApp(deps: AppDeps): Express {
     next();
   });
 
-  app.use(helmet());
+  app.use((helmet as unknown as () => RequestHandler)());
   app.use(cors({ origin: deps.corsOrigins }));
   app.use(
     rateLimit({
