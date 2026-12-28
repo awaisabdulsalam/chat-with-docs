@@ -1,3 +1,5 @@
+const API_BASE = import.meta.env.VITE_API_URL ?? "";
+
 export interface DocMeta {
   id: string;
   name: string;
@@ -28,7 +30,8 @@ async function failure(res: Response): Promise<Error> {
 }
 
 export async function listDocs(): Promise<DocMeta[]> {
-  const res = await fetch("/v1/documents");
+  // const res = await fetch("/v1/documents");
+  const res = await fetch(`${API_BASE}/v1/documents`);
   if (!res.ok) throw await failure(res);
   return (await res.json()) as DocMeta[];
 }
@@ -36,13 +39,15 @@ export async function listDocs(): Promise<DocMeta[]> {
 export async function uploadDoc(file: File): Promise<DocMeta> {
   const form = new FormData();
   form.append("file", file);
-  const res = await fetch("/v1/documents", { method: "POST", body: form });
+  // const res = await fetch("/v1/documents", { method: "POST", body: form });
+  const res = await fetch(`${API_BASE}/v1/documents`, { method: "POST", body: form });
   if (!res.ok) throw await failure(res);
   return (await res.json()) as DocMeta;
 }
 
 export async function deleteDoc(id: string): Promise<void> {
-  const res = await fetch(`/v1/documents/${id}`, { method: "DELETE" });
+  // const res = await fetch(`/v1/documents/${id}`, { method: "DELETE" });
+  const res = await fetch(`${API_BASE}/v1/documents/${id}`, { method: "DELETE" });
   if (!res.ok) throw await failure(res);
 }
 
@@ -60,7 +65,7 @@ export async function streamChat(
   handlers: ChatHandlers,
   signal: AbortSignal,
 ): Promise<void> {
-  const res = await fetch("/v1/chat", {
+  const res = await fetch(`${API_BASE}/v1/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question, docIds }),
@@ -81,7 +86,8 @@ export async function streamChat(
       let event = "message";
       const data: string[] = [];
       for (const line of block.split("\n")) {
-        if (line.startsWith("event: ")) event = line.slice(7);
+        if (line.startsWith
+          ("event: ")) event = line.slice(7);
         else if (line.startsWith("data: ")) data.push(line.slice(6));
       }
       if (data.length > 0) dispatch(event, data.join("\n"), handlers);
