@@ -59,11 +59,8 @@ export class ClaudeAnswerGenerator implements AnswerGenerator {
         }
       } else if (event.type === "message_delta") {
         stopReason = event.delta.stop_reason;
-        // refusalCategory = event.delta.stop_details?.category ?? null;
-        refusalCategory =
-  event.delta.stop_details && "category" in event.delta.stop_details
-    ? (event.delta.stop_details as { category?: string }).category ?? null
-    : null;
+        const details = event.delta.stop_details;
+        if (details?.type === "refusal") refusalCategory = details.category;
       }
     }
 
